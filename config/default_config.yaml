@@ -1,0 +1,46 @@
+# MEGH-VAANI Extraction & Validation Configuration
+
+project:
+  name: "MEGH-VAANI"
+  description: "Automated Extraction and Hydro-Meteorological Validation of Historical IMD Archives"
+  version: "1.0.0"
+
+# Phase 2: Google LangExtract Settings
+extraction:
+  default_model: "gemini-2.5-flash"
+  backup_model: "gemini-2.5-pro"
+  extraction_passes: 2
+  max_char_buffer: 2000
+  overlap_chars: 200
+  grounding_strict: true # Reject extractions with char_interval = None
+
+# Phase 3: Geospatial Normalization Settings
+normalization:
+  gazetteer_path: "data/gazetteer/historical_toponyms.csv"
+  district_shapefile: "data/external/india_districts_historic.shp"
+  database:
+    dialect: "postgresql"
+    driver: "psycopg2"
+    host: "localhost"
+    port: 5432
+    name: "megh_vaani_spatial"
+    user: "postgres"
+
+# Phase 4: Hydro-Meteorological Validation Parameters
+validation:
+  precipitation:
+    imd_grid_path: "data/external/rain_grid/" # Pai et al. (2014) gridded rainfall data
+    percentile_threshold: 0.95              # Validate against P95 daily threshold
+    time_window_days: 1                     # Buffer days around reported start/end dates
+  cyclone:
+    best_track_path: "data/external/rsmc_best_tracks.csv"
+    max_landfall_displacement_km: 50.0      # Haversine distance acceptance criterion
+  temperature:
+    grid_path: "data/external/temp_grid/"
+    anomaly_threshold_celsius: 4.5          # Heatwave/coldwave departure from normal
+  satellite:
+    insat_imr_path: "data/external/insat_imr/"
+    min_spatial_correlation: 0.70
+  river_floods:
+    cwc_gauge_path: "data/external/cwc_gauge_levels.csv"
+    tolerance_hours: 24                     # Gauge validation temporal offset window
