@@ -106,9 +106,36 @@ $$\Delta d = 2 r \arcsin\left(\sqrt{\sin^2\left(\frac{\phi_2-\phi_1}{2}\right) +
 └── pyproject.toml            # Poetry/Setuptools metadata packaging manifest
 ```
 
+
+---
+
+## 📥 Data Download Guide
+
+Before running the pipeline, you need to download the external physical observational datasets (gridded rainfall maps, storm tracks, etc.). We provide an automated utility script under `src/utils/download_data.py` to fetch open-access datasets.
+
+### 1. Run the Automated Download Script
+This script downloads the NOAA IBTrACS cyclone track dataset for the North Indian Ocean and utilizes the `imdlib` library to retrieve IMD's 0.25° gridded daily rainfall series:
+
+```bash
+# Verify directories are created and download both cyclone tracks and default 1998-2024 grids
+python src/utils/download_data.py --start-year 1998 --end-year 2024
+```
+
+Command options:
+*   `--start-year` / `--end-year`: Specify temporal range for IMD gridded daily rainfall datasets.
+*   `--skip-rain`: Skip downloading gridded rainfall data.
+*   `--skip-cyclones`: Skip downloading cyclone track CSVs.
+
+### 2. Manual / Supplementary Data Sources
+*   **IMD Gridded Daily Rainfall (Pai et al., 2014):** If the automated utility runs into rate-limiting, you can download files directly from the [IMD Pune Gridded Data Portal](https://cdsp.imdpune.gov.in/home_gridded_data.php) and place the year-wise `.grd` or converted `.nc` NetCDF files under `data/external/rain_grid/`.
+*   **RSMC Cyclone Tracks:** The official tropical cyclone track records can be retrieved from the [RSMC New Delhi Portal](https://rsmcnewdelhi.imd.gov.in/). They are also compiled globally in the [NOAA IBTrACS database](https://www.ncei.noaa.gov/products/international-best-track-archive).
+*   **CWC River Gauges:** Gauge heights and Danger Level heights are acquired from the [Central Water Commission (CWC) WRIS Portal](https://indiawris.gov.in/wris/). Save these tables to `data/external/cwc_gauge_levels.csv`.
+*   **Historical District Shapefiles:** District boundary vectors with Local Government Directory (LGD) coding can be sourced from geographic repositories like [Spatial Data India](https://github.com/datameet/maps) and saved in `data/external/india_districts_historic.shp`.
+
 ---
 
 ## 🚀 Quick Start Guide
+
 
 ### 1. Installation
 Clone the repository and install the library in editable mode:
